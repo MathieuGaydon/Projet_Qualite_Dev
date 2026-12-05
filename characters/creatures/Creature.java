@@ -5,9 +5,22 @@ import enums.Gender;
 
 public abstract class Creature extends Character {
 
-    protected Creature(String name, Gender gender, int age, int hunger, boolean atRest, int christmasMagic) { // protected ?
-        super(name, gender, age, hunger, atRest, christmasMagic);
+    /**
+     * Initialise une créature avec ses caractéristiques de base.
+     *
+     * @param name   nom de la créature
+     * @param gender sexe de la créature
+     * @param age    âge de la créature
+     * @param hunger niveau initial de faim
+     * @param atRest vrai si la créature est au repos, faux si elle est en activité
+     * @param magic  niveau initial de magie de Noël
+     */
+    protected Creature(String name, Gender gender, int age, int hunger, boolean atRest, int magic) {
+        super(name, gender, age, hunger, atRest, magic);
     }
 
-    public abstract void actLikeACreature();
+    /**
+     * Fait agir la créature selon sa nature propre.
+     */
+    public abstract void actLikeCreature();
 }

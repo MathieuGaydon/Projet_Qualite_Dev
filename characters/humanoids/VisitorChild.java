@@ -1,35 +1,46 @@
 package characters.humanoids;
 
+import characters.interfaces.Entertainable;
 import enums.Gender;
 
-public class VisitorChild extends Humanoid {
+/**
+ * Enfant visiteur du village du Père Noël : sa magie de Noël compte double.
+ */
+public class VisitorChild extends Humanoid implements Entertainable {
 
-    public VisitorChild(String name, Gender gender, int age, int hunger, boolean atRest, int christmasMagic) {
-        super(name, gender, age, hunger, atRest, christmasMagic);
+    /**
+     * Initialise un enfant visiteur.
+     *
+     * @param name   nom de l'enfant
+     * @param gender sexe de l'enfant
+     * @param age    âge de l'enfant
+     * @param hunger niveau initial de faim
+     * @param atRest vrai si au repos, faux si en activité
+     * @param magic  niveau initial de magie de Noël
+     */
+    public VisitorChild(String name, Gender gender, int age, int hunger, boolean atRest, int magic) {
+        super(name, gender, age, hunger, atRest, magic);
     }
 
     @Override
     public void emitSound() {
-        System.out.println(getName() + ".");
+        System.out.println(getName() + " rit joyeusement.");
     }
 
     @Override
     public void move() {
+        System.out.println(getName() + " se déplace en explorant le village.");
         entertain();
     }
 
     @Override
     public void entertain() {
-        reevaluateChristmasMagic(5);
+        System.out.println(getName() + " se divertit.");
+        addMagic(5);
     }
 
     @Override
-    public void work() {
-        // l'enfant visiteur ne travaille pas ici
-    }
-
-    @Override
-    public void reevaluateChristmasMagic(int delta) {
-        super.reevaluateChristmasMagic(delta * 2);
+    public int getEffectiveMagic() {
+        return getMagic() * 2;
     }
 }
