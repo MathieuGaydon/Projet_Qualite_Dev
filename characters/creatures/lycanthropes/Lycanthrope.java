@@ -1,7 +1,6 @@
 package characters.creatures.lycanthropes;
 
 import characters.creatures.Creature;
-import characters.creatures.lycanthropes.Pack;
 import characters.humanoids.Humanoid;
 import characters.interfaces.FantasticalBeing;
 import enums.Gender;
@@ -21,26 +20,25 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
     private Pack pack;
     private boolean human;
 
-
-
     /**
      * Initialise un lycanthrope.
      *
-     * @param name   nom du lycanthrope
-     * @param gender sexe du lycanthrope
-     * @param age    âge du lycanthrope
-     * @param hunger niveau initial de faim
-     * @param atRest vrai si au repos, faux si en activité
-     * @param magic  niveau initial de magie de Noël
+     * @param name              nom du lycanthrope
+     * @param gender            sexe du lycanthrope
+     * @param age               âge du lycanthrope
+     * @param hunger            niveau initial de faim
+     * @param atRest            vrai si au repos, faux si en activité
+     * @param magic             niveau initial de magie de Noël
      */
-    public Lycanthrope(String name, Gender gender, int age, int hunger, boolean atRest, int magic, AgeCategory ageCategory, int strength, int impetuosity) {
+
+    public Lycanthrope(String name, Gender gender, int age, int hunger, boolean atRest, int magic, AgeCategory ageCategory, DominanceRank rank, Pack pack, int strength, int impetuosity) {
         super(name, gender, age, hunger, atRest, magic);
         this.ageCategory = ageCategory;
         this.strength = strength;
         this.impetuosity = impetuosity;
         this.dominationFactor = 0;
-        this.rank = null;
-        this.pack = null;
+        this.rank = rank;
+        this.pack = pack;
         this.human = false;
     }
 
@@ -61,7 +59,7 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
     }
 
     @Override
-    public void actFantastically() {
+    public void actLikeFantasticalBeing() {
         System.out.println(getName() + " déploie sa nature fantastique.");
         addMagic(6);
     }
@@ -139,7 +137,7 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
      * Transforme le lycanthrope en humain
      */
 
-    public void transformIntoHumain(){
+    public void transformIntoHuman(){
         human = true;
     }
 
@@ -159,6 +157,11 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
         this.dominationFactor = dominationFactor;
     }
 
+    /**
+     * Retourne le rang du lycanthrope.
+     *
+     * @return rang du lycanthrope
+     */
     public DominanceRank getRank() {
         return rank;
     }
@@ -171,10 +174,20 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
         return impetuosity;
    }
 
+    /**
+     * Retourne la meute du lycanthrope.
+     *
+     * @return meute du lycanthrope
+     */
     public Pack getPack() {
         return pack;
     }
 
+    /**
+     * Définit la meute du lycanthrope.
+     *
+     * @param pack nouvelle meute du lycanthrope
+     */
     public void setPack(Pack pack){
         this.pack = pack;
     }
@@ -182,5 +195,4 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
     public boolean isHuman() {
         return human;
     }
-
 }

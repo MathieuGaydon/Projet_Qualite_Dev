@@ -5,11 +5,11 @@ package enums;
  */
 public enum Gender {
     /** Sexe masculin. */
-    MASCULIN,
+    MALE,
 
     /** Sexe féminin. */
-    FEMININ,
+    FEMALE,
 
     /** Autre sexe ou sexe non spécifié. */
-    AUTRE
+    OTHER
 }
