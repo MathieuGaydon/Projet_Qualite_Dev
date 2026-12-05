@@ -9,7 +9,7 @@ import enums.Food;
  * Confiserie : permet aux personnages présents de se restaurer,
  * avec prélèvement optionnel dans une réserve liée.
  */
-public class CandyShop extends Building {
+public class CandyStore extends Building {
     private Food defaultFood;
     private Storage linkedStorage;
 
@@ -20,10 +20,10 @@ public class CandyShop extends Building {
      * @param surface     superficie en m²
      * @param capacity    capacité d'accueil
      * @param cleanliness niveau initial de propreté
-     * @param open        vrai si ouverte, faux si fermée
+     * @param open        vrai si la confiserie est ouverte, faux si fermée
      * @param defaultFood nourriture servie par défaut
      */
-    public CandyShop(
+    public CandyStore(
             String name,
             double surface,
             int capacity,
@@ -42,11 +42,11 @@ public class CandyShop extends Building {
      * @param surface       superficie en m²
      * @param capacity      capacité d'accueil
      * @param cleanliness   niveau initial de propreté
-     * @param open          vrai si ouverte, faux si fermée
+     * @param open          vrai si la confiserie est ouverte, faux si fermée
      * @param defaultFood   nourriture servie par défaut
      * @param linkedStorage réserve où prélever la nourriture
      */
-    public CandyShop(
+    public CandyStore(
             String name,
             double surface,
             int capacity,
@@ -67,18 +67,18 @@ public class CandyShop extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (!isOpen() && c instanceof LivingSnowman snowman) {
-                snowman.stayIndoors(1);
-            }
-            if (!c.isAtRest() && c.getHunger() > 0 && defaultFood != null) {
-                if (linkedStorage != null) {
-                    int taken = linkedStorage.removeFood(defaultFood, 1);
-                    if (taken == 0) {
-                        System.out.println(getName() + " : plus de " + defaultFood + " en réserve pour " + c.getName() + ".");
-                        continue;
+            if (isOpen()) {
+                if (!c.isAtRest() && c.getHunger() > 0 && defaultFood != null) {
+                    if (linkedStorage != null) {
+                        int taken = linkedStorage.removeFood(defaultFood, 1);
+                        if (taken == 0) {
+                            continue;
+                        }
                     }
+                    c.restore(defaultFood);
                 }
-                c.restore(defaultFood);
+            } else if (c instanceof LivingSnowman snowman) {
+                snowman.stayIndoors(1);
             }
         }
     }

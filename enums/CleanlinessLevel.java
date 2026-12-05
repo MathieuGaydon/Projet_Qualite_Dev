@@ -6,8 +6,13 @@ import java.util.Locale;
  * Représente le niveau de propreté d'un bâtiment.
  */
 public enum CleanlinessLevel {
+    /** Niveau de propreté mauvais (nécessite un entretien). */
     MAUVAIS,
+
+    /** Niveau de propreté correct / intermédiaire. */
     CORRECT,
+
+    /** Niveau de propreté bon (propre). */
     BON;
 
     /**

@@ -9,7 +9,7 @@ import enums.CleanlinessLevel;
 
 /**
  * Aire de jeux : lieu de divertissement ouvert, accueillant les êtres fantastiques
- * et nécessitant un entretien fréquent.
+ * et nécessitants un entretien fréquent.
  */
 public class Playground extends Building {
 
@@ -53,7 +53,7 @@ public class Playground extends Building {
                 entertainable.entertain();
             }
             if (c instanceof FantasticalBeing fantasticalBeing) {
-                fantasticalBeing.actFantastically();
+                fantasticalBeing.actLikeFantasticalBeing();
             }
             if (c instanceof Creature creature) {
                 creature.actLikeCreature();

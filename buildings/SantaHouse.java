@@ -6,7 +6,7 @@ import enums.CleanlinessLevel;
 /**
  * Maison du Père Noël : bâtiment unique n'accueillant pas de personnage.
  */
-public class SantasHouse extends Building {
+public class SantaHouse extends Building {
 
     /**
      * Initialise la maison du Père Noël.
@@ -15,7 +15,7 @@ public class SantasHouse extends Building {
      * @param surface     superficie en m²
      * @param cleanliness niveau initial de propreté
      */
-    public SantasHouse(String name, double surface, CleanlinessLevel cleanliness) {
+    public SantaHouse(String name, double surface, CleanlinessLevel cleanliness) {
         super(name, surface, 0, cleanliness, false);
     }
 
