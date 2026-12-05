@@ -1,0 +1,5 @@
+package enums;
+
+public enum DominanceRank {
+    α,β,γ,δ,ε,ζ,η,θ,ι,κ,λ,μ,ν,ξ,ο,π,ρ,ς,σ,τ,υ,φ,χ,ψ,ω
+}
