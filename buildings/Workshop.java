@@ -39,11 +39,12 @@ public class Workshop extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (!isOpen() && c instanceof characters.creatures.LivingSnowman snowman) {
+            if (isOpen()) {
+                if (!c.isAtRest() && c instanceof Workable workable) {
+                    workable.work();
+                }
+            } else if (c instanceof characters.creatures.LivingSnowman snowman) {
                 snowman.stayIndoors(1);
-            }
-            if (!c.isAtRest() && c instanceof Workable workable) {
-                workable.work();
             }
         }
     }

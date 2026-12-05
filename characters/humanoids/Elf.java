@@ -51,8 +51,7 @@ public class Elf extends Humanoid implements Workable, Entertainable, Fantastica
     }
 
     @Override
-    public void actFantastically() {
-        System.out.println(getName() + " fait preuve de magie de lutin.");
+    public void actLikeFantasticalBeing() {
         addMagic(6);
     }
 
@@ -70,7 +69,6 @@ public class Elf extends Humanoid implements Workable, Entertainable, Fantastica
                 "tyrolienne"
         };
         String prank = pranks[(int) (Math.random() * pranks.length)];
-        System.out.println(getName() + " réalise une farce : " + prank + ".");
         return prank;
     }
 

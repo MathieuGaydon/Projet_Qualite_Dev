@@ -19,7 +19,7 @@ public class ToyShop extends Building {
      * @param surface     superficie en m²
      * @param capacity    capacité d'accueil
      * @param cleanliness niveau initial de propreté
-     * @param open        vrai si ouverte, faux si fermée
+     * @param open        vrai si la boutique de jouets est ouverte, faux si fermée
      */
     public ToyShop(
             String name,
@@ -39,11 +39,12 @@ public class ToyShop extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (!isOpen() && c instanceof LivingSnowman snowman) {
+            if (isOpen()) {
+                if (!c.isAtRest() && c instanceof Entertainable entertainable) {
+                    entertainable.entertain();
+                }
+            } else if (c instanceof LivingSnowman snowman) {
                 snowman.stayIndoors(1);
-            }
-            if (!c.isAtRest() && c instanceof Entertainable entertainable) {
-                entertainable.entertain();
             }
         }
     }

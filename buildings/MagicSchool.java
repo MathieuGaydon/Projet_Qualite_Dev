@@ -18,7 +18,7 @@ public class MagicSchool extends Building {
      * @param surface     superficie en m²
      * @param capacity    capacité d'accueil
      * @param cleanliness niveau initial de propreté
-     * @param open        vrai si ouverte, faux si fermée
+     * @param open        vrai si l'école de magie est ouverte, faux si fermée
      */
     public MagicSchool(
             String name,
@@ -38,17 +38,18 @@ public class MagicSchool extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (!isOpen() && c instanceof LivingSnowman snowman) {
+            if (isOpen()) {
+                if (c.isAtRest()) {
+                    continue;
+                }
+                if (c instanceof FantasticalBeing fantasticalBeing) {
+                    fantasticalBeing.actLikeFantasticalBeing();
+                }
+                if (c instanceof Creature creature) {
+                    creature.actLikeCreature();
+                }
+            } else if (c instanceof LivingSnowman snowman) {
                 snowman.stayIndoors(1);
-            }
-            if (c.isAtRest()) {
-                continue;
-            }
-            if (c instanceof FantasticalBeing fantasticalBeing) {
-                fantasticalBeing.actFantastically();
-            }
-            if (c instanceof Creature creature) {
-                creature.actLikeCreature();
             }
         }
     }

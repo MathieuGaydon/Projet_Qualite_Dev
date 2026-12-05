@@ -38,11 +38,12 @@ public class PostOffice extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (!isOpen() && c instanceof LivingSnowman snowman) {
+            if (isOpen()) {
+                if (!c.isAtRest() && c instanceof Workable workable) {
+                    workable.work();
+                }
+            } else if (c instanceof LivingSnowman snowman) {
                 snowman.stayIndoors(1);
-            }
-            if (!c.isAtRest() && c instanceof Workable workable) {
-                workable.work();
             }
         }
     }

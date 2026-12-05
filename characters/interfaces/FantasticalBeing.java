@@ -8,5 +8,5 @@ public interface FantasticalBeing {
     /**
      * Fait agir le personnage comme un être fantastique.
      */
-    void actFantastically();
+    void actLikeFantasticalBeing();
 }
