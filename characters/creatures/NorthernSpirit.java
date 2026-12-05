@@ -9,7 +9,7 @@ import enums.Gender;
 public class NorthernSpirit extends Creature implements FantasticalBeing {
 
     /**
-     * Initialise un esprit du Nord.
+     * Initialise un esprit du nord.
      *
      * @param name   nom de l'esprit
      * @param gender sexe de l'esprit
@@ -39,8 +39,7 @@ public class NorthernSpirit extends Creature implements FantasticalBeing {
     }
 
     @Override
-    public void actFantastically() {
-        System.out.println(getName() + " manifeste sa nature fantastique.");
+    public void actLikeFantasticalBeing() {
         addMagic(7);
     }
 }

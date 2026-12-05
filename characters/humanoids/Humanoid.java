@@ -3,6 +3,9 @@ package characters.humanoids;
 import characters.Character;
 import enums.Gender;
 
+/**
+ * Classe abstraite représentant un personnage humanoïde du village du Père Noël.
+ */
 public abstract class Humanoid extends Character {
 
     /**

@@ -40,8 +40,7 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
     }
 
     @Override
-    public void actFantastically() {
-        System.out.println(getName() + " déploie sa nature fantastique.");
+    public void actLikeFantasticalBeing() {
         addMagic(6);
     }
 

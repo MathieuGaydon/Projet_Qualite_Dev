@@ -39,10 +39,9 @@ public class LivingSnowman extends Creature implements FantasticalBeing {
 
     @Override
     public void emitSound() {
-        if (!alive) {
-            return;
+        if (alive) {
+            System.out.println(getName() + " fait souffler un vent glacé.");
         }
-        System.out.println(getName() + " fait crisser la neige.");
     }
 
     @Override
@@ -58,12 +57,11 @@ public class LivingSnowman extends Creature implements FantasticalBeing {
         if (!alive) {
             return;
         }
-        System.out.println(getName() + " s'anime comme un bonhomme de neige vivant.");
         addMagic(6);
     }
 
     @Override
-    public void actFantastically() {
+    public void actLikeFantasticalBeing() {
         if (!alive) {
             return;
         }

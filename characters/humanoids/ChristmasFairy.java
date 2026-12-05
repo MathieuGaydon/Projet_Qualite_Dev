@@ -40,8 +40,7 @@ public class ChristmasFairy extends Humanoid implements Workable, FantasticalBei
     }
 
     @Override
-    public void actFantastically() {
-        System.out.println(getName() + " accomplit un geste féerique.");
+    public void actLikeFantasticalBeing() {
         addMagic(7);
     }
 }
