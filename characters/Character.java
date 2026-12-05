@@ -3,6 +3,9 @@ package characters;
 import enums.Food;
 import enums.Gender;
 
+/**
+ * Classe abstraite représentant un personnage générique du village du Père Noël.
+ */
 public abstract class Character {
     private String name;
     private Gender gender;
