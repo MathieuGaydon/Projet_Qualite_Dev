@@ -3,6 +3,9 @@ package characters.creatures;
 import characters.Character;
 import enums.Gender;
 
+/**
+ * Classe abstraite représentant une créature fantastique ou animale du village du Père Noël.
+ */
 public abstract class Creature extends Character {
 
     /**
