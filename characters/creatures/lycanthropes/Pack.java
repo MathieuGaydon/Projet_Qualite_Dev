@@ -5,9 +5,15 @@ import enums.Gender;
 import enums.DominanceRank;
 import enums.AgeCategory;
 
+import enums.DominanceRank;
+
+import java.util.List;
+
 public class Pack {
     private final String location;
     private final List<Lycanthrope> members;
+    private Lycanthrope alphaMale;
+    private Lycanthrope alphaFemale;
     private AlphaCouple alphaCouple;
 
     public Pack(String location, List<Lycanthrope> members) {
@@ -34,9 +40,52 @@ public class Pack {
     }
 
     /**
-     * Retourne le couple alpha de la meute.
+     * Affiche les caractéristiques de la meute et du couple alpha.
+     */
+    public void displayCharacteristics(){
+        System.out.println("Meute situé à " + location);
+        System.out.println("Nombre de membres :" + members.size());
+        System.out.println("Mâle alpha : " + alphaMale.getName());
+        System.out.println("Femelle alpha : " + alphaFemale.getName());
+    }
+
+    /**
+     * Affiche les caractéristiques de tous les lycanthropes.
+     */
+    public void displayMembersCharacteristics(){
+        System.out.println("Membres de la meute située à " + location + " :");
+        for (Lycanthrope member : members){
+            System.out.println(member);
+        }
+    }
+
+    /**
+     * Ajout des autres lycanthropes à la meute, on descend d'un rang à chaque itération si on arrive à omega on l'assigne une fois puis on assigne uniquement des psi
      *
-     * @return couple alpha, ou null s'il n'y en a pas
+     * @param lycanthropes liste des lycanthropes à ajouter à la hiérarchie
+     */
+    public void createNewHierarchy(List<Lycanthrope> lycanthropes){
+        DominanceRank nextRank = DominanceRank.β;
+        boolean omegaAssigned = false;
+        for(Lycanthrope lycanthrope : lycanthropes){
+            if (lycanthrope != alphaMale && lycanthrope != alphaFemale) {
+                if (nextRank == DominanceRank.ω && omegaAssigned) {
+                    lycanthrope.setRank(DominanceRank.ψ);
+                } else {
+                    lycanthrope.setRank(nextRank);
+                    if (nextRank == DominanceRank.ω) {
+                        omegaAssigned = true;
+                    } else {
+                        nextRank = nextRank.getLowerRank();
+                    }
+                }
+                addMember(lycanthrope);
+            }
+        }
+    }
+
+    /**
+     * Affiche les caractéristiques de la meute et du couple alpha.
      */
     public AlphaCouple getAlphaCouple() {
         return alphaCouple;

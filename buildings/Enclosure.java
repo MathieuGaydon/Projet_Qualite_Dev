@@ -148,24 +148,12 @@ public class Enclosure extends Building {
         newPack.addMember(alphaMale);
         newPack.addMember(alphaFemale);
 
-        // Ajout des autres lycanthropes à la meute, on descend d'un rang à chaque itération si on arrive à omega on l'assigne une fois puis on assigne uniquement des psi
-        DominanceRank nextRank = DominanceRank.β;
-        boolean omegaAssigned = false;
-        for (Character c : getPresentCharacters()) {
-            if (c instanceof  Lycanthrope lycanthrope && lycanthrope != alphaMale && lycanthrope != alphaFemale) {
-                if (nextRank == DominanceRank.ω && omegaAssigned) {
-                    return null;
-                } else {
-                    lycanthrope.setRank(DominanceRank.ψ);
-                    if (nextRank == DominanceRank.ω) {
-                        omegaAssigned = true;
-                    } else {
-                        nextRank = nextRank.getLowerRank();
-                    }
-                }
-                newPack.addMember(lycanthrope);
-            }
-        }
+        // On appelle createNewHierarchy() pour ajouter tous les autres lycanthropes à la meute.
+        List<Lycanthrope> other_lycanthropes = new ArrayList<>();
+        other_lycanthropes.addAll(loneMales);
+        other_lycanthropes.addAll(loneFemales);
+        newPack.createNewHierarchy(other_lycanthropes);
+
         return newPack;
     }
 

@@ -36,7 +36,6 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
      * @param strength      force du lycanthrope
      * @param impetuosity   impétuosité du lycanthrope
      */
-
     public Lycanthrope(String name, Gender gender, int age, int hunger, boolean atRest, int magic, AgeCategory ageCategory, DominanceRank rank, Pack pack, int strength, int impetuosity) {
         super(name, gender, age, hunger, atRest, magic);
         this.ageCategory = ageCategory;
@@ -284,20 +283,6 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
                 this.failedAlphaChallenge = true;
             }
             System.out.println(target.getName() + " se montre agressif envers "+  this.getName() + ".");
-        }
-    }
-
-    /**
-     * Vérifie si le lycanthrope perd naturellement un rang lorsque son facteur de domination passe sous le seuil de -5.
-     * Vérifie si celui-ci n'est pas oméga et n'est pas le dernier de son genre à ce rang.
-     */
-    public void checkNaturalRankLoss() {
-        if (isAlone() || rank == DominanceRank.ω){
-            return;
-        }
-        if (dominationFactor < -5 && !pack.isLastOfGenderAtRank(this, this.getRank())){
-            this.rank = this.rank.getLowerRank();
-            this.dominationFactor = 0;
         }
     }
 
