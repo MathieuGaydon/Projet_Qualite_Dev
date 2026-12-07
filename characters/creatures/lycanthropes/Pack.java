@@ -5,10 +5,6 @@ import enums.Gender;
 import enums.DominanceRank;
 import enums.AgeCategory;
 
-import enums.DominanceRank;
-
-import java.util.List;
-
 public class Pack {
     private final String location;
     private final List<Lycanthrope> members;
@@ -172,5 +168,44 @@ public class Pack {
      */
     public void removeMember(Lycanthrope lycanthrope) {
         members.remove(lycanthrope);
+    }
+
+    /**
+     * Indique si au moins un membre de la meute a le rang donné.
+     *
+     * @param rank rang recherché
+     * @return true si un membre a ce rang, sinon false
+     */
+    private boolean hasMemberAtRank(DominanceRank rank) {
+        for (Lycanthrope member : members) {
+            if (member.getRank() == rank) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Lance une reproduction du couple alpha, seulement pendant la saison des amours.
+     * les jeunes sont β s'il n'y a pas déjà de β dans la meute, sinon ils sont γ
+     *
+     * @param breedingSeason vrai si c'est la saison des amours;
+     */
+
+    public void launchReproduction(boolean breedingSeason) {
+        if (!breedingSeason) {
+            System.out.println("Ce n'est pas la saison des amours.");
+            return;
+        }
+        if (alphaCouple == null) {
+            System.out.println("Pas de couple alpha : aucune reproduction possible.");
+            return;
+        }
+        DominanceRank youngRank = hasMemberAtRank(DominanceRank.β) ? DominanceRank.γ : DominanceRank.β;
+        List<Lycanthrope> youngs = alphaCouple.reproduce(this, youngRank);
+        for (Lycanthrope young : youngs) {
+            addMember(young);
+        }
+        System.out.println("Il y a " + youngs.size() + " jeune(s) nouveau(x) née dans la meute de " + location + ".");
     }
 }
