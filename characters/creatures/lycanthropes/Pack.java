@@ -5,6 +5,10 @@ import enums.Gender;
 import enums.DominanceRank;
 import enums.AgeCategory;
 
+import enums.DominanceRank;
+
+import java.util.List;
+
 public class Pack {
     private final String location;
     private final List<Lycanthrope> members;
@@ -40,28 +44,6 @@ public class Pack {
      */
     public AlphaCouple getAlphaCouple() {
         return alphaCouple;
-    }
-
-    /**
-     * Retourne si le lycanthrope qui doit baisser en rang est le dernier de son rang dans son genre.
-     *
-     * @param lycanthrope   lycanthrope susceptible de baisser de rang
-     * @param rank          rang dans la meute
-     * @return true si le lycanthrope devant baisser en rang est le dernier de celui-ci dans son genre, sinon false
-     */
-    public boolean isLastOfGenderAtRank(Lycanthrope lycanthrope, DominanceRank rank) {
-        for (Lycanthrope member : members){
-            if (member != lycanthrope && member.getGender() == lycanthrope.getGender() && member.getRank() == rank){
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public void addMember(Lycanthrope lycanthrope) {
-        if (!members.contains(lycanthrope)){
-            members.add(lycanthrope);
-        }
     }
 
     /**
@@ -154,5 +136,41 @@ public class Pack {
         if (oldMale.getRank() != DominanceRank.α) {
             renewAlphaCouple(challenger, oldMale);
         }
+    }
+
+    /**
+     * Retourne si le lycanthrope qui doit baisser en rang est le dernier de son rang dans son genre.
+     *
+     * @param lycanthrope   lycanthrope susceptible de baisser de rang
+     * @param rank          rang dans la meute
+     * @return true si le lycanthrope devant baisser en rang est le dernier de celui-ci dans son genre, sinon false
+     */
+    public boolean isLastOfGenderAtRank(Lycanthrope lycanthrope, DominanceRank rank) {
+        for (Lycanthrope member : members){
+            if (member != lycanthrope && member.getGender() == lycanthrope.getGender() && member.getRank() == rank){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Ajoute un lycanthrope de la meute
+     *
+     * @param lycanthrope   lycanthrope à ajouter
+     */
+    public void addMember(Lycanthrope lycanthrope) {
+        if (!members.contains(lycanthrope)){
+            members.add(lycanthrope);
+        }
+    }
+
+    /**
+     * Retire un lycanthrope de la meute
+     *
+     * @param lycanthrope   lycanthrope à retirer
+     */
+    public void removeMember(Lycanthrope lycanthrope) {
+        members.remove(lycanthrope);
     }
 }

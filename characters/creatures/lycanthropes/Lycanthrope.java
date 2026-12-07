@@ -19,6 +19,7 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
     private int impetuosity;
     private Pack pack;
     private boolean human;
+    private boolean failedAlphaChallenge = false;
 
     /**
      * Initialise un lycanthrope.
@@ -35,6 +36,7 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
      * @param strength      force du lycanthrope
      * @param impetuosity   impétuosité du lycanthrope
      */
+
     public Lycanthrope(String name, Gender gender, int age, int hunger, boolean atRest, int magic, AgeCategory ageCategory, DominanceRank rank, Pack pack, int strength, int impetuosity) {
         super(name, gender, age, hunger, atRest, magic);
         this.ageCategory = ageCategory;
@@ -265,7 +267,7 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
      * @param target cible de la tentative de domination
      */
     public void tryToDominate(Lycanthrope target){
-        if (isFemaleAlpha(target) || !considersTargetDominable(target)){
+        if (isAlone() || target.isAlone() || isFemaleAlpha(target) || !considersTargetDominable(target)){
             return;
         }
         if(this.getLevel() > target.getLevel() || target.getRank() == DominanceRank.ω){
@@ -278,6 +280,9 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
             }
         } else {
             target.adjustDominationFactor(-1);
+            if (target.getGender() == Gender.MALE && target.getRank() == DominanceRank.α) {
+                this.failedAlphaChallenge = true;
+            }
             System.out.println(target.getName() + " se montre agressif envers "+  this.getName() + ".");
         }
     }
@@ -287,12 +292,20 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
      * Vérifie si celui-ci n'est pas oméga et n'est pas le dernier de son genre à ce rang.
      */
     public void checkNaturalRankLoss() {
-        if (rank == DominanceRank.ω){
+        if (isAlone() || rank == DominanceRank.ω){
             return;
         }
         if (dominationFactor < -5 && !pack.isLastOfGenderAtRank(this, this.getRank())){
             this.rank = this.rank.getLowerRank();
             this.dominationFactor = 0;
+        }
+    }
+
+    public void disperse() {
+        if(!isAlone() && (rank == DominanceRank.ω || failedAlphaChallenge)){
+            System.out.println(getName() + " quitte la meute.");
+            leavePack();
+            failedAlphaChallenge = false;
         }
     }
 }
