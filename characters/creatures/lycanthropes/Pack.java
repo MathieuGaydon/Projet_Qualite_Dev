@@ -1,14 +1,14 @@
 package characters.creatures.lycanthropes;
 
 import java.util.List;
-
+import enums.Gender;
 import enums.DominanceRank;
-
-import java.util.List;
+import enums.AgeCategory;
 
 public class Pack {
     private final String location;
     private final List<Lycanthrope> members;
+    private AlphaCouple alphaCouple;
 
     public Pack(String location, List<Lycanthrope> members) {
         this.location = location;
@@ -34,6 +34,15 @@ public class Pack {
     }
 
     /**
+     * Retourne le couple alpha de la meute.
+     *
+     * @return couple alpha, ou null s'il n'y en a pas
+     */
+    public AlphaCouple getAlphaCouple() {
+        return alphaCouple;
+    }
+
+    /**
      * Retourne si le lycanthrope qui doit baisser en rang est le dernier de son rang dans son genre.
      *
      * @param lycanthrope   lycanthrope susceptible de baisser de rang
@@ -52,6 +61,98 @@ public class Pack {
     public void addMember(Lycanthrope lycanthrope) {
         if (!members.contains(lycanthrope)){
             members.add(lycanthrope);
+        }
+    }
+
+    /**
+     * Cherche l'adulte le plus fort d'un genre.
+     *
+     * @param gender genre recherché
+     * @return l'adulte le plus fort ou null s'il n'y en a pas
+     */
+
+    private Lycanthrope findStrongestAdult(Gender gender) {
+        Lycanthrope strongest = null;
+        for(Lycanthrope member : members){
+            if (member.getGender() == gender && member.getAgeCategory() == AgeCategory.ADULT
+                    && (strongest == null || member.getStrength() > strongest.getStrength())) {
+                strongest = member;
+            }
+        }
+        return strongest;
+    }
+
+    /**
+     * Constitue le couple alpha : le mâle adulte et la femelle adulte les plus forts de la meute.
+     * Les deux prennent le rang alpha.
+     */
+    public void formAlphaCouple() {
+        Lycanthrope male = findStrongestAdult(Gender.MALE);
+        Lycanthrope female = findStrongestAdult(Gender.FEMALE);
+        if (male == null || female == null) {
+            System.out.println("Impossible de former un couple, il manque un mâle ou une femelle adulte.");
+            return;
+        }
+        male.setRank(DominanceRank.α);
+        female.setRank(DominanceRank.α);
+        alphaCouple = new AlphaCouple(male, female);
+     }
+
+    /**
+     * Cherche l'adulte de plus haut niveau d'un genre.
+     *
+     * @param gender genre recherché
+     * @return l'adulte de plus haut niveau, ou null s'il n'y en a pas
+     */
+    private Lycanthrope findHighestLevelAdult(Gender gender) {
+        Lycanthrope best = null;
+        for (Lycanthrope member : members) {
+            if (member.getGender() == gender && member.getAgeCategory() == AgeCategory.ADULT
+                    && (best == null || member.getLevel() > best.getLevel())){
+                best = member;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Constitue un nouveau couple alpha après la chute de l'ancien mâle alpha.
+     * La nouvelle femelle alpha est la femelle adulte de plus haut niveau (cela peut être l'ancienne).
+     * Une femelle déchue prend le rang de son ancien conjoint.
+     *
+     * @param newMale nouveau mâle alpha
+     * @param oldMale ancien mâle alpha
+     */
+    private void renewAlphaCouple(Lycanthrope newMale, Lycanthrope oldMale) {
+        Lycanthrope oldFemale = alphaCouple.getFemale();
+        Lycanthrope newFemale = findHighestLevelAdult(Gender.FEMALE);
+        if(newFemale == null) {
+            System.out.println("Plus de femelle adulte : la meute n'a plus de couple alpha.");
+            alphaCouple = null;
+            return;
+        }
+        if (newFemale != oldFemale){
+            oldFemale.setRank(oldMale.getRank());
+            newFemale.setRank(DominanceRank.α);
+        }
+        alphaCouple = new AlphaCouple(newMale, newFemale);
+    }
+
+    /**
+     * Un mâle adulte de la meute tente de dominer le mâle alpha.
+     * Si le mâle est dominé, un nouveau couple alpha est constitué.
+     *
+     * @param challenger mâle qui défie le mâle alpha
+     */
+    public void challengeMaleAlpha(Lycanthrope challenger) {
+        if (alphaCouple == null || !members.contains(challenger) || challenger.getGender() != Gender.MALE
+                || challenger.getAgeCategory() != AgeCategory.ADULT || challenger == alphaCouple.getMale()){
+            return;
+        }
+        Lycanthrope oldMale = alphaCouple.getMale();
+        challenger.tryToDominate(oldMale);
+        if (oldMale.getRank() != DominanceRank.α) {
+            renewAlphaCouple(challenger, oldMale);
         }
     }
 }
