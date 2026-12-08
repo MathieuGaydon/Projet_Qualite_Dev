@@ -8,6 +8,8 @@ import enums.AgeCategory;
 public class Pack {
     private final String location;
     private final List<Lycanthrope> members;
+    private Lycanthrope alphaMale;
+    private Lycanthrope alphaFemale;
     private AlphaCouple alphaCouple;
 
     public Pack(String location, List<Lycanthrope> members) {
@@ -34,15 +36,62 @@ public class Pack {
     }
 
     /**
-     * Retourne le couple alpha de la meute.
+     * Affiche les caractéristiques de la meute et du couple alpha.
+     */
+    public void displayCharacteristics(){
+        System.out.println("Meute situé à " + location);
+        System.out.println("Nombre de membres :" + members.size());
+        System.out.println("Mâle alpha : " + alphaMale.getName());
+        System.out.println("Femelle alpha : " + alphaFemale.getName());
+    }
+
+    /**
+     * Affiche les caractéristiques de tous les lycanthropes.
+     */
+    public void displayMembersCharacteristics(){
+        System.out.println("Membres de la meute située à " + location + " :");
+        for (Lycanthrope member : members){
+            System.out.println(member);
+        }
+    }
+
+    /**
+     * Ajout des autres lycanthropes à la meute, on descend d'un rang à chaque itération si on arrive à omega on l'assigne une fois puis on assigne uniquement des psi
      *
-     * @return couple alpha, ou null s'il n'y en a pas
+     * @param lycanthropes liste des lycanthropes à ajouter à la hiérarchie
+     */
+    public void createNewHierarchy(List<Lycanthrope> lycanthropes){
+        DominanceRank nextRank = DominanceRank.β;
+        boolean omegaAssigned = false;
+        for(Lycanthrope lycanthrope : lycanthropes){
+            if (lycanthrope != alphaMale && lycanthrope != alphaFemale) {
+                if (nextRank == DominanceRank.ω && omegaAssigned) {
+                    lycanthrope.setRank(DominanceRank.ψ);
+                } else {
+                    lycanthrope.setRank(nextRank);
+                    if (nextRank == DominanceRank.ω) {
+                        omegaAssigned = true;
+                    } else {
+                        nextRank = nextRank.getLowerRank();
+                    }
+                }
+                addMember(lycanthrope);
+            }
+        }
+    }
+
+    /**
+     * Affiche les caractéristiques de la meute et du couple alpha.
      */
     public AlphaCouple getAlphaCouple() {
         return alphaCouple;
     }
 
     /**
+     * Cherche l'adulte le plus fort d'un genre.
+     *
+     * @param gender genre recherché
+     * @return l'adulte le plus fort ou null s'il n'y en a pas
      * Cherche l'adulte le plus fort d'un genre.
      *
      * @param gender genre recherché
@@ -74,7 +123,7 @@ public class Pack {
         male.setRank(DominanceRank.α);
         female.setRank(DominanceRank.α);
         alphaCouple = new AlphaCouple(male, female);
-     }
+    }
 
     /**
      * Cherche l'adulte de plus haut niveau d'un genre.
@@ -131,6 +180,36 @@ public class Pack {
         challenger.tryToDominate(oldMale);
         if (oldMale.getRank() != DominanceRank.α) {
             renewAlphaCouple(challenger, oldMale);
+        }
+    }
+
+    /**
+     * Décroit les rangs de domination des lycanthropes de la meute ayant un facteur de domination inférieur à -5
+     */
+    public void decreaseDominationRanksNaturally() {
+        for(Lycanthrope lycanthrope : members) {
+            if(lycanthrope != alphaMale && lycanthrope != alphaFemale && lycanthrope.getRank() != DominanceRank.ω) {
+                lycanthrope.adjustDominationFactor(-1);
+                if (lycanthrope.getDominationFactor() < -5 && !isLastOfGenderAtRank(lycanthrope, lycanthrope.getRank())){
+                    lycanthrope.setRank(lycanthrope.getRank().getLowerRank());
+                    lycanthrope.setDominationFactor(0);
+                }
+            }
+        }
+    }
+
+    public void declareOmegaMembers() {
+        int minDominationFactor = members.getFirst().getDominationFactor();
+        for (Lycanthrope lycanthrope : members) {
+            if (lycanthrope.getDominationFactor() < minDominationFactor) {
+                minDominationFactor = lycanthrope.getDominationFactor();
+            }
+        }
+
+        for (Lycanthrope lycanthrope : members){
+            if (lycanthrope.getDominationFactor() == minDominationFactor){
+                lycanthrope.setRank(DominanceRank.ω);
+            }
         }
     }
 
