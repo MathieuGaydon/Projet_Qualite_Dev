@@ -8,8 +8,6 @@ import enums.AgeCategory;
 public class Pack {
     private final String location;
     private final List<Lycanthrope> members;
-    private Lycanthrope alphaMale;
-    private Lycanthrope alphaFemale;
     private AlphaCouple alphaCouple;
 
     public Pack(String location, List<Lycanthrope> members) {
@@ -41,8 +39,8 @@ public class Pack {
     public void displayCharacteristics(){
         System.out.println("Meute situé à " + location);
         System.out.println("Nombre de membres :" + members.size());
-        System.out.println("Mâle alpha : " + alphaMale.getName());
-        System.out.println("Femelle alpha : " + alphaFemale.getName());
+        System.out.println("Mâle alpha : " + alphaCouple.getMale().getName());
+        System.out.println("Femelle alpha : " + alphaCouple.getFemale().getName());
     }
 
     /**
@@ -64,7 +62,7 @@ public class Pack {
         DominanceRank nextRank = DominanceRank.β;
         boolean omegaAssigned = false;
         for(Lycanthrope lycanthrope : lycanthropes){
-            if (lycanthrope != alphaMale && lycanthrope != alphaFemale) {
+            if (lycanthrope != alphaCouple.getMale() && lycanthrope != alphaCouple.getFemale()) {
                 if (nextRank == DominanceRank.ω && omegaAssigned) {
                     lycanthrope.setRank(DominanceRank.ψ);
                 } else {
@@ -188,7 +186,7 @@ public class Pack {
      */
     public void decreaseDominationRanksNaturally() {
         for(Lycanthrope lycanthrope : members) {
-            if(lycanthrope != alphaMale && lycanthrope != alphaFemale && lycanthrope.getRank() != DominanceRank.ω) {
+            if(lycanthrope != alphaCouple.getMale() && lycanthrope != alphaCouple.getFemale() && lycanthrope.getRank() != DominanceRank.ω) {
                 lycanthrope.adjustDominationFactor(-1);
                 if (lycanthrope.getDominationFactor() < -5 && !isLastOfGenderAtRank(lycanthrope, lycanthrope.getRank())){
                     lycanthrope.setRank(lycanthrope.getRank().getLowerRank());

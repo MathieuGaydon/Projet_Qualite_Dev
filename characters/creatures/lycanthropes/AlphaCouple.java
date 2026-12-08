@@ -46,6 +46,18 @@ public class AlphaCouple {
         return female;
     }
 
+
+    /**
+     * Affiche les caractéristiques du couple alpha
+     */
+    public void displayCoupleCharacteristics(){
+        System.out.println("Couple alpha :");
+        System.out.println("Mâle alpha :");
+        male.displayCharacteristics();
+        System.out.println("Femelle alpha :");
+        female.displayCharacteristics();
+    }
+
     /**
      * Fait naître une portée de un à sept jeune lycanthropes.
      *
@@ -58,7 +70,7 @@ public class AlphaCouple {
         int litterSize = 1 + random.nextInt(MAX_LITTER_SIZE);
         for (int i = 0; i < litterSize; i++) {
             Gender gender = random.nextBoolean() ? Gender.MALE : Gender.FEMALE;
-            String name = "Louvetau " + (pack.getMembers().size() + i + 1);
+            String name = "Louveteau " + (pack.getMembers().size() + i + 1);
             int strength = 1 + random.nextInt(5);
             int impetuosity = 1 + random.nextInt(5);
             youngs.add(new Lycanthrope(name,gender, 0, 0, false, 0,
