@@ -57,6 +57,17 @@ public abstract class Character {
     }
 
     /**
+     * Augmente le niveau de faim du personnage de la quantité indiquée.
+     *
+     * @param amount quantité à ajouter à la faim (ignorée si négative ou nulle)
+     */
+    public void increaseHunger(int amount) {
+        if (amount > 0) {
+            this.hunger += amount;
+        }
+    }
+
+    /**
      * Bascule le personnage entre l'état de repos et l'état d'activité.
      */
     public void toggleRest() {
