@@ -285,4 +285,36 @@ public class Pack {
         }
         System.out.println("Il y a " + youngs.size() + " jeune(s) nouveau(x) née dans la meute de " + location + ".");
     }
+
+    /**
+     * Gère le départ d'un lycanthrope, réorganise la meute si un membre du couple alpha part.
+     *
+     * @param departing lycanthrope quittant la meute;
+     */
+    public void handleMemberDeparture(Lycanthrope departing) {
+        removeMember(departing);
+        if(departing == alphaCouple.getMale()){
+            Lycanthrope newMale = findHighestLevelAdult(Gender.MALE);
+            if (newMale == null){
+                System.out.println("Il n'y a plus de mâles, la meute n'a plus de couple alpha.");
+                if (alphaCouple.getFemale() != null){
+                    alphaCouple.getFemale().setRank(DominanceRank.β);
+                }
+                alphaCouple = null;
+                return;
+            }
+            newMale.setRank(DominanceRank.α);
+            renewAlphaCouple(newMale, departing);
+        } else if (departing == alphaCouple.getFemale()){
+            Lycanthrope newFemale = findHighestLevelAdult(Gender.FEMALE);
+            if (newFemale == null){
+                System.out.println("Il n'y a plus de femelles, la meute n'a plus de couple alpha.");
+                alphaCouple.getMale().setRank(DominanceRank.β);
+                alphaCouple = null;
+                return;
+            }
+            newFemale.setRank(DominanceRank.α);
+            alphaCouple = new AlphaCouple(alphaCouple.getMale(), newFemale);
+        }
+    }
 }

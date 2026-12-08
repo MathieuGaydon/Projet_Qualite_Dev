@@ -1,5 +1,6 @@
 package characters.creatures.lycanthropes;
 
+import buildings.Enclosure;
 import characters.creatures.Creature;
 import characters.humanoids.Humanoid;
 import characters.interfaces.FantasticalBeing;
@@ -9,6 +10,7 @@ import enums.DominanceRank;
 import enums.HowlType;
 
 import java.util.List;
+import java.util.Random;
 
 /**
  * Lycanthrope pouvant agir en être fantastique et dévorer un humanoïde.
@@ -188,10 +190,30 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
 
     /**
      * Transforme le lycanthrope en humain
+     * Selon son niveau, il peut quitter sa meute et son enclos
+     *
+     * @param enclosure enclos du lycanthrope (null possible)
+     * @return true en cas de départ de la meute et de l'enclos sinon false
      */
+    public boolean transformIntoHuman(Enclosure enclosure){
+        this.human = true;
+        // Calcul probabilité de quitter la meute et l'enclos (bornée entre 15 et 85%)
+        int probability = Math.min(85, Math.max(15, getLevel() * 2));
+        Random random = new Random();
+        // Nombre aléatoire entre 0 et 99
+        int draw = random.nextInt(100);
 
-    public void transformIntoHuman(){
-        human = true;
+        if (draw < probability) {
+            System.out.println(getName() + " quitte la meute et l'enclos.");
+            if (this.pack != null) {
+                this.pack.handleMemberDeparture(this);
+            }
+            if (enclosure != null) {
+                enclosure.removeCharacter(this);
+            }
+            return true;
+        }
+        return false;
     }
 
     /**
