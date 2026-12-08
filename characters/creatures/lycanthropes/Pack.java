@@ -5,10 +5,6 @@ import enums.Gender;
 import enums.DominanceRank;
 import enums.AgeCategory;
 
-import enums.DominanceRank;
-
-import java.util.List;
-
 public class Pack {
     private final String location;
     private final List<Lycanthrope> members;
