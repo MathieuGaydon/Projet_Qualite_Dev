@@ -6,6 +6,9 @@ import characters.interfaces.FantasticalBeing;
 import enums.Gender;
 import enums.AgeCategory;
 import enums.DominanceRank;
+import enums.HowlType;
+
+import java.util.List;
 
 /**
  * Lycanthrope pouvant agir en être fantastique et dévorer un humanoïde.
@@ -115,18 +118,63 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
         System.out.println(" Meute : " + (isAlone() ? "solitaire" : "membre d'une meute"));
     }
 
-    public void howl(){
+    /**
+     * Fait hurler le lycanthrope : tous les auditeurs entendent le hurlement
+     *
+     * @param howl hurlement émis
+     * @param listeners lycanthrope qui peuvent l'entendre
+     */
+    public void howl(Howl howl, List<Lycanthrope> listeners){
         System.out.println(getName() + " hurle");
+        howl.displayHowlCharacteristics();
+        for (Lycanthrope listener : listeners) {
+            if (listener !=this){
+                listener.hear(howl);
+            }
+        }
     }
 
     /**
-    * Fait entendre un hurlement (impossible s'il est devenu humain)
+     * Fait entendre un hurlement (impossible s'il est devenu humain)
+     * Sa réponse est seulement affichée : elle n'appelle pas d'autre réponse
+     *
+     * @param howl hurlement entendu
      */
-    public void hear(){
+    public void hear(Howl howl){
         if (human){
             return;
         }
-        System.out.println(getName() + " entend un hurlement.");
+        System.out.println(getName() + " entend un hurlement de " + howl.getEmitter().getName());
+        Howl answer = chooseAnswer(howl);
+        if (answer != null){
+            System.out.println(getName() + " répond :");
+            answer.displayHowlCharacteristics();
+        }
+    }
+
+    /**
+     * Choisit la réponse à un hurlement entendu
+     *
+     * @param howl hurlement entendu
+     * @return le hurlement de réponse, ou null s'il ne répond pas
+     */
+    private Howl chooseAnswer(Howl howl) {
+        Lycanthrope emitter = howl.getEmitter();
+        if (howl.getType() == HowlType.PACK) {
+            if (isAlone() || emitter.isAlone()) {
+                return null;
+            }
+            boolean samePack = pack == emitter.getPack();
+            if (samePack || Math.random() < 0.5) {
+                return new Howl(HowlType.PACK, this, null);
+            }
+        } else if (howl.getType() == HowlType.DOMINATION && howl.getTarget() == this) {
+            if(emitter.getLevel() > getLevel()) {
+                return new Howl(HowlType.SUBMISSION, this, emitter);
+            }
+            return new Howl(HowlType.AGGRESSION, this, emitter);
+        }
+        return null;
     }
 
     /**
