@@ -96,6 +96,10 @@ public class Pack {
      *
      * @param gender genre recherché
      * @return l'adulte le plus fort ou null s'il n'y en a pas
+     * Cherche l'adulte le plus fort d'un genre.
+     *
+     * @param gender genre recherché
+     * @return l'adulte le plus fort ou null s'il n'y en a pas
      */
 
     private Lycanthrope findStrongestAdult(Gender gender) {
@@ -123,7 +127,7 @@ public class Pack {
         male.setRank(DominanceRank.α);
         female.setRank(DominanceRank.α);
         alphaCouple = new AlphaCouple(male, female);
-     }
+    }
 
     /**
      * Cherche l'adulte de plus haut niveau d'un genre.
@@ -180,6 +184,36 @@ public class Pack {
         challenger.tryToDominate(oldMale);
         if (oldMale.getRank() != DominanceRank.α) {
             renewAlphaCouple(challenger, oldMale);
+        }
+    }
+
+    /**
+     * Décroit les rangs de domination des lycanthropes de la meute ayant un facteur de domination inférieur à -5
+     */
+    public void decreaseDominationRanksNaturally() {
+        for(Lycanthrope lycanthrope : members) {
+            if(lycanthrope != alphaMale && lycanthrope != alphaFemale && lycanthrope.getRank() != DominanceRank.ω) {
+                lycanthrope.adjustDominationFactor(-1);
+                if (lycanthrope.getDominationFactor() < -5 && !isLastOfGenderAtRank(lycanthrope, lycanthrope.getRank())){
+                    lycanthrope.setRank(lycanthrope.getRank().getLowerRank());
+                    lycanthrope.setDominationFactor(0);
+                }
+            }
+        }
+    }
+
+    public void declareOmegaMembers() {
+        int minDominationFactor = members.getFirst().getDominationFactor();
+        for (Lycanthrope lycanthrope : members) {
+            if (lycanthrope.getDominationFactor() < minDominationFactor) {
+                minDominationFactor = lycanthrope.getDominationFactor();
+            }
+        }
+
+        for (Lycanthrope lycanthrope : members){
+            if (lycanthrope.getDominationFactor() == minDominationFactor){
+                lycanthrope.setRank(DominanceRank.ω);
+            }
         }
     }
 
