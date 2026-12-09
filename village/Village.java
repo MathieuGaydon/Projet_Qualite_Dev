@@ -3,6 +3,7 @@ package village;
 import buildings.*;
 import characters.Character;
 import characters.creatures.*;
+import characters.creatures.lycanthropes.Lycanthrope;
 import characters.humanoids.*;
 import enums.*;
 import java.util.ArrayList;
@@ -350,14 +351,14 @@ public class Village {
         village.addBuilding(santaHouse);
         village.addBuilding(clockTower);
 
-        Elf bernard = new Elf("Bernard", Gender.MASCULIN, 145, 10, false, 20, true);
-        ChristmasFairy lumina = new ChristmasFairy("Lumina", Gender.FEMININ, 210, 5, false, 25);
-        PostalElf flocon = new PostalElf("Flocon", Gender.AUTRE, 88, 8, false, 15);
-        VisitorChild leo = new VisitorChild("Léo", Gender.MASCULIN, 9, 12, false, 10);
-        Reindeer rudolph = new Reindeer("Rudolph", Gender.MASCULIN, 6, 10, false, 18);
-        NorthernSpirit boreas = new NorthernSpirit("Boréas", Gender.AUTRE, 500, 0, false, 30);
-        Lycanthrope fenrir = new Lycanthrope("Fenrir", Gender.MASCULIN, 42, 20, false, 12);
-        LivingSnowman glacon = new LivingSnowman("Glaçon", Gender.AUTRE, 3, 0, false, 14, 3);
+        Elf bernard = new Elf("Bernard", Gender.MALE, 145, 10, false, 20, true);
+        ChristmasFairy lumina = new ChristmasFairy("Lumina", Gender.FEMALE, 210, 5, false, 25);
+        PostalElf flocon = new PostalElf("Flocon", Gender.OTHER, 88, 8, false, 15);
+        VisitorChild leo = new VisitorChild("Léo", Gender.MALE, 9, 12, false, 10);
+        Reindeer rudolph = new Reindeer("Rudolph", Gender.MALE, 6, 10, false, 18);
+        NorthernSpirit boreas = new NorthernSpirit("Boréas", Gender.OTHER, 500, 0, false, 30);
+        Lycanthrope fenrir = new Lycanthrope("Fenrir", Gender.MALE, 42, 20, false, 12);
+        LivingSnowman glacon = new LivingSnowman("Glaçon", Gender.OTHER, 3, 0, false, 14, 3);
 
         workshop.hostCharacter(bernard);
         workshop.hostCharacter(lumina);
