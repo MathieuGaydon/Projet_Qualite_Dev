@@ -9,7 +9,7 @@ import enums.Gender;
 public abstract class Character {
     private final String name;
     private final Gender gender;
-    private final int age;
+    private int age;
     private int hunger;
     private boolean atRest;
     private int magic;
@@ -117,6 +117,15 @@ public abstract class Character {
      */
     public int getAge() {
         return age;
+    }
+
+    /**
+     * Modifie l'âge du personnage.
+     *
+     * @param age âge du personnage
+     */
+    public void setAge(int age) {
+        this.age=age;
     }
 
     /**

@@ -52,6 +52,10 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
         this.human = false;
     }
 
+    public Lycanthrope(String name, Gender gender, int age, int hunger, boolean atRest, int magic) {
+        this(name, gender, age, hunger, atRest, magic, (age>=60) ? AgeCategory.OLD : (age >= 18 ? AgeCategory.ADULT : AgeCategory.YOUNG), null, null, 10, 5);
+    }
+
     @Override
     public void emitSound() {
         System.out.println(getName() + " pousse un grognement sourd.");
@@ -207,6 +211,7 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
             System.out.println(getName() + " quitte la meute et l'enclos.");
             if (this.pack != null) {
                 this.pack.handleMemberDeparture(this);
+                leavePack();
             }
             if (enclosure != null) {
                 enclosure.removeCharacter(this);
@@ -214,6 +219,25 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Faire vieillir le lycanthrope d'un an
+     * et mettre à jour sa catégorie d'âge si besoin.
+     */
+    public void growOlder(){
+        setAge(getAge()+1);
+        AgeCategory previousCategory = this.ageCategory;
+        if (getAge() >= 60) {
+            this.ageCategory = AgeCategory.OLD;
+        } else if (getAge() >= 18) {
+            this.ageCategory = AgeCategory.ADULT;
+        } else {
+            this.ageCategory = AgeCategory.YOUNG;
+        }
+        if (previousCategory != this.ageCategory) {
+            System.out.println(getName() + " devient " + this.ageCategory);
+        }
     }
 
     /**
@@ -356,9 +380,15 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
         }
     }
 
+    /**
+     * Permet à un lycanthrope de quitter la meute
+     * s'il est de rang oméga ou s'il a échoué à dominer le mâle alpha.
+     *
+     */
     public void disperse() {
         if(!isAlone() && (rank == DominanceRank.ω || failedAlphaChallenge)){
             System.out.println(getName() + " quitte la meute.");
+            this.pack.handleMemberDeparture(this);
             leavePack();
             failedAlphaChallenge = false;
         }
