@@ -1,27 +1,42 @@
 package characters.creatures.lycanthropes;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import buildings.Enclosure;
 import enums.Gender;
 import enums.DominanceRank;
 import enums.AgeCategory;
 
 public class Pack {
-    private final String location;
+    private final Enclosure enclosure;
     private final List<Lycanthrope> members;
     private AlphaCouple alphaCouple;
+    private boolean inColony;
 
-    public Pack(String location, List<Lycanthrope> members) {
-        this.location = location;
+    private static final Set<String> OCCUPIED_LOCATIONS = new HashSet<>();
+
+    public Pack(Enclosure enclosure, List<Lycanthrope> members) {
+        this(enclosure, members, false);
+    }
+
+    public Pack(Enclosure enclosure, List<Lycanthrope> members, boolean inColony) {
+        if (!inColony) {
+            registerEnclosure(enclosure);
+        }
+        this.enclosure = enclosure;
         this.members = members;
+        this.inColony = inColony;
     }
 
     /**
-     * Retourne la localisation de la meute.
+     * Retourne l'enclos de la meute.
      *
-     * @return localisation de la meute
+     * @return enclos de la meute
      */
-    public String getLocation() {
-        return location;
+    public Enclosure getEnclosure() {
+        return enclosure;
     }
 
     /**
@@ -37,17 +52,21 @@ public class Pack {
      * Affiche les caractéristiques de la meute et du couple alpha.
      */
     public void displayCharacteristics(){
-        System.out.println("Meute situé à " + location);
+        System.out.println("Meute situé dans l'enclos " + enclosure.getName());
         System.out.println("Nombre de membres :" + members.size());
-        System.out.println("Mâle alpha : " + alphaCouple.getMale().getName());
-        System.out.println("Femelle alpha : " + alphaCouple.getFemale().getName());
+        if(alphaCouple==null) {
+            System.out.println("Aucun couple alpha.");
+        } else {
+            System.out.println("Mâle alpha : " + alphaCouple.getMale().getName());
+            System.out.println("Femelle alpha : " + alphaCouple.getFemale().getName());
+        }
     }
 
     /**
      * Affiche les caractéristiques de tous les lycanthropes.
      */
     public void displayMembersCharacteristics(){
-        System.out.println("Membres de la meute située à " + location + " :");
+        System.out.println("Membres de la meute située dans l'enclos " + enclosure.getName() + " :");
         for (Lycanthrope member : members){
             System.out.println(member);
         }
@@ -105,6 +124,28 @@ public class Pack {
             }
         }
         return strongest;
+    }
+
+    /**
+     * Retourne si un groupe de lycanthropes solitaires peut former un couple alpha.
+     * Vérifie si il y a bien au moins un mâle et une femelle dans le groupe.
+     *
+     * @param solitaries liste de lycanthropes solitaires.
+     * @return vrai si il y a bien au moins un mâle et une femelle dans le groupe sinon faux
+     */
+    public static boolean canFormAlphaCouple(Set<Lycanthrope> solitaries) {
+        boolean hasAdultMale = false;
+        boolean hasAdultFemale = false;
+        for (Lycanthrope lycanthrope : solitaries) {
+            if (lycanthrope.isAlone() && lycanthrope.getAgeCategory()==enums.AgeCategory.ADULT){
+                if (lycanthrope.getGender() == enums.Gender.MALE){
+                    hasAdultMale = true;
+                } else if (lycanthrope.getGender() == enums.Gender.FEMALE) {
+                    hasAdultFemale = true;
+                }
+            }
+        }
+        return hasAdultFemale && hasAdultMale;
     }
 
     /**
@@ -283,7 +324,7 @@ public class Pack {
         for (Lycanthrope young : youngs) {
             addMember(young);
         }
-        System.out.println("Il y a " + youngs.size() + " jeune(s) nouveau(x) née dans la meute de " + location + ".");
+        System.out.println("Il y a " + youngs.size() + " jeune(s) nouveau(x) née dans la meute de l'enclos " + enclosure.getName() + ".");
     }
 
     /**
@@ -316,5 +357,20 @@ public class Pack {
             newFemale.setRank(DominanceRank.α);
             alphaCouple = new AlphaCouple(alphaCouple.getMale(), newFemale);
         }
+    }
+
+    public static void registerEnclosure(Enclosure enclosure) {
+        if(OCCUPIED_LOCATIONS.contains(enclosure.getName())){
+            throw new IllegalArgumentException("Une meute ou une colonie occupe déjà cette localisation.");
+        }
+        OCCUPIED_LOCATIONS.add(enclosure.getName());
+    }
+
+    public boolean isInColony() {
+        return inColony;
+    }
+
+    public void setInColony(boolean inColony) {
+        this.inColony = inColony;
     }
 }

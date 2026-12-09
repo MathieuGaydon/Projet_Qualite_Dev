@@ -62,7 +62,7 @@ public class Enclosure extends Building {
         }
         // Tentative de création d'une meute en cas d'arrivée d'un Lycanthrope
         if (added && character instanceof Lycanthrope) {
-            checkAndFoundPack("Meute de " + getName());
+            checkAndFoundPack(this);
         }
         return added;
     }
@@ -95,10 +95,10 @@ public class Enclosure extends Building {
      * et qu'au moins un mâle et une femelle solitaires s'y trouvent.
      * Tous les lycanthropes solitaires présents la rejoigne.
      *
-     * @param packName nom de la nouvelle meute
+     * @param enclosure enclos de la nouvelle meute
      * @return la nouvelle meute créée ou null si des conditions ne sont pas remplies
      */
-    public Pack checkAndFoundPack(String packName) {
+    public Pack checkAndFoundPack(Enclosure enclosure) {
         if(getPresentCharacters() == null) {
             return null;
         }
@@ -126,33 +126,17 @@ public class Enclosure extends Building {
             return null;
         }
 
-        //On cherche le male et la femelle les plus forts
-        Lycanthrope alphaMale = loneMales.get(0);
-        for (Lycanthrope male : loneMales) {
-            if (male.getStrength() > alphaMale.getStrength()) {
-                alphaMale = male;
-            }
-        }
-        Lycanthrope alphaFemale = loneFemales.get(0);
-        for (Lycanthrope female : loneFemales) {
-            if (female.getStrength() > alphaFemale.getStrength()) {
-                alphaFemale = female;
-            }
-        }
-        // Une fois trouvés on leur donne le rang alpha
-        alphaMale.setRank(DominanceRank.α);
-        alphaFemale.setRank(DominanceRank.α);
+        List<Lycanthrope> lycanthropes = new ArrayList<>();
+        lycanthropes.addAll(loneMales);
+        lycanthropes.addAll(loneFemales);
 
-        // On créer la nouvelle meute avec ces deux lycanthropes ajoutés d'office
-        Pack newPack = new Pack(packName, new ArrayList<>());
-        newPack.addMember(alphaMale);
-        newPack.addMember(alphaFemale);
-
-        // On appelle createNewHierarchy() pour ajouter tous les autres lycanthropes à la meute.
-        List<Lycanthrope> other_lycanthropes = new ArrayList<>();
-        other_lycanthropes.addAll(loneMales);
-        other_lycanthropes.addAll(loneFemales);
-        newPack.createNewHierarchy(other_lycanthropes);
+        Pack newPack = new Pack(enclosure, new ArrayList<>());
+        for (Lycanthrope member : lycanthropes) {
+            newPack.addMember(member);
+            member.setPack(newPack);
+        }
+        newPack.formAlphaCouple();
+        newPack.createNewHierarchy(lycanthropes);
 
         return newPack;
     }
