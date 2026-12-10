@@ -217,14 +217,183 @@ public class LycanthropeColony {
                 }
             }
         }
-
     }
 
+    /**
+     * Retourne l'enclos de la colonie.
+     *
+     * @return enclosure enclos de la colonie
+     */
     public Enclosure getEnclosure() {
         return enclosure;
     }
 
-    public static void main(String[] args){
+    /**
+     * Lance une simulation interactive dans le terminal.
+     * On fait la simulation pour une colonie, l'utilisateur doit faire une entrée au clavier d'un nombre
+     * afin de choisir l'option qu'il souhaite faire lors du tour.
+     * Certaines options telles que l'affichage de caractéristiques n'incrémentent pas le nombre de tour.
+     */
+    public void run() {
+        // Création du scanner pour lire les entrées au clavier.
+        Scanner scanner = new Scanner(System.in);
+        int cycle = 1;
+        boolean running = true;
+        while(running) {
+            boolean breedingSeason = (cycle % 3 == 0);
+            System.out.println("- COLONIE : "  + enclosure.getName() + " | Tour : " + cycle + (breedingSeason ? " | SAISON DES AMOURS -" : " -"));
+            System.out.println("- SIMULATION - " +
+                    "\n1. Avancer d'un tour " +
+                    "\n2. Afficher la colonie et les solitaires " +
+                    "\n3. Ajouter un lycanthrope solitaire à la colonie " +
+                    "\n4. Afficher détails meute " +
+                    "\n5. Lancer une reproduction " +
+                    "\n6. Baisser naturellement les rangs et déclarer les Omégas" +
+                    "\n7. Faire hurler un lycanthrope" +
+                    "\n8. Tenter une domination entre deux lycanthropes" +
+                    "\n0. Quitter" +
+                    "\nVotre choix : ");
 
+
+            int choice = Integer.parseInt(scanner.nextLine());
+
+            List<Lycanthrope> allLycanthropes = new ArrayList<>();
+            for (Pack pack : this.getPacks()) {
+                allLycanthropes.addAll(pack.getMembers());
+            }
+            allLycanthropes.addAll(this.solitaries);
+
+            // Tous les cas possibles
+            switch (choice) {
+                case 1 -> {
+                    this.stepSimulation(cycle, breedingSeason);
+                    cycle=cycle+1;
+                }
+                case 2 -> {
+                    this.displayAllLycanthropesInTheColony();
+                    System.out.println("\nSolitaires (" + this.solitaries.size() + ") :");
+                    for(Lycanthrope solitaries : this.solitaries) {
+                        solitaries.displayCharacteristics();
+                    }
+                }
+                case 3 -> {
+                    System.out.println("Nom : ");
+                    String name = scanner.nextLine();
+                    System.out.println("Sexe : ");
+                    Gender gender = Gender.valueOf(scanner.nextLine().toUpperCase());
+                    System.out.println("Âge : ");
+                    int age = Integer.parseInt(scanner.nextLine());
+                    AgeCategory category = (age >= 60) ? AgeCategory.OLD : (age >= 18 ? AgeCategory.ADULT : AgeCategory.YOUNG);
+                    System.out.println("Force : ");
+                    int strength = Integer.parseInt(scanner.nextLine());
+                    System.out.println("Impétuosité : ");
+                    int impetuosity = Integer.parseInt(scanner.nextLine());
+
+                    Lycanthrope newSolitary = new Lycanthrope(name, gender, age, 15, false, 10, category, null, null, strength, impetuosity);
+                    this.addSolitary(newSolitary);
+                    System.out.println(name + " rejoit les solitaires.");
+                }
+                case 4 -> {
+                    List<Pack> packs = this.getPacks();
+                    System.out.println("Il y a " + packs.size() + " meutes. Saisissez un numéro de meute : ");
+                    Pack p = packs.get(Integer.parseInt(scanner.nextLine()));
+                    p.displayCharacteristics();
+                    p.displayMembersCharacteristics();
+                }
+                case 5 -> {
+                    List<Pack> packs = this.getPacks();
+                    System.out.println("Il y a " + packs.size() + " meutes. Saisissez un numéro de meute : ");
+                    Pack p = packs.get(Integer.parseInt(scanner.nextLine()));
+                    p.launchReproduction(breedingSeason);
+                }
+                case 6 -> {
+                    for (Pack p : this.getPacks()){
+                        p.decreaseDominationRanksNaturally();
+                        p.declareOmegaMembers();
+                    }
+                    System.out.println("Rangs mis à jour et omégas déclarés dans toutes les meutes.");
+                }
+                case 7 -> {
+                    System.out.println("\nSaisir un émetteur : ");
+                    String emitterName = scanner.nextLine();
+                    Lycanthrope emitter = null;
+                    for (Lycanthrope lycanthrope : allLycanthropes) {
+                        if (lycanthrope.getName().equalsIgnoreCase(emitterName)) {
+                            emitter = lycanthrope;
+                            break;
+                        }
+                    }
+                    System.out.println("Saisir type de hurlement (1=PACK,2=DOMINATION) : ");
+                    String howl = scanner.nextLine();
+                    if("1".equals(howl)){
+                        emitter.howl(new Howl(HowlType.PACK, emitter, null), allLycanthropes);
+                    } else if ("2".equals(howl)) {
+                        System.out.println("Saisir nom cible : ");
+                        String targetName = scanner.nextLine();
+                        for (Lycanthrope lycanthrope : allLycanthropes){
+                            if (lycanthrope.getName().equalsIgnoreCase(targetName) && lycanthrope != emitter){
+                                emitter.howl(new Howl(HowlType.DOMINATION, emitter, lycanthrope), allLycanthropes);
+                                break;
+                            }
+                        }
+                    }
+                }
+                case 8 -> {
+                    List<Pack> packs = this.getPacks();
+                    System.out.println("Il y a " + packs.size() + " meutes. Saisissez un numéro de meute : ");
+                    Pack pack = packs.get(Integer.parseInt(scanner.nextLine()));
+                    System.out.println("\nSaisir nom dominant : ");
+                    String dominantName = scanner.nextLine();
+                    System.out.println("\nSaisir nom cible : ");
+                    String targetName = scanner.nextLine();
+                    Lycanthrope dominant = null;
+                    Lycanthrope target = null;
+                    for (Lycanthrope member : pack.getMembers()) {
+                        if (member.getName().equalsIgnoreCase(dominantName)){
+                            dominant = member;
+                        }
+                        if (member.getName().equalsIgnoreCase(targetName)){
+                            target = member;
+                        }
+                    }
+                    if (dominant != null && target != null && dominant != target){
+                        dominant.tryToDominate(target);
+                    }
+                }
+                case 0 -> {
+                    running = false;
+                    System.out.println("Fin.");
+                }
+                default -> System.out.println("Nombre saisi invalide.");
+            }
+        }
+    }
+
+    public static void main(String[] args){
+        //Création d'un enclos pour la colonie de base
+        Enclosure forest = new Enclosure("Forêt des Loups", 200, 30, CleanlinessLevel.BON, true);
+
+        LycanthropeColony colony = new LycanthropeColony(forest, new ArrayList<>(), new HashSet<>());
+
+        // Création de lycanthropes ajoutés à la meute
+        Lycanthrope fenrir = new Lycanthrope("Fenrir", Gender.MALE, 25, 20, false, 10, AgeCategory.ADULT, DominanceRank.α, null, 18, 8);
+        Lycanthrope freya = new Lycanthrope("Freya", Gender.FEMALE, 23, 15, false, 10, AgeCategory.ADULT, DominanceRank.α, null, 16, 7);
+        Lycanthrope loki = new Lycanthrope("Loki", Gender.MALE, 19, 25, false, 5, AgeCategory.ADULT, DominanceRank.β, null, 14, 9);
+        Lycanthrope skoll = new Lycanthrope("Skoll", Gender.MALE, 10, 30, false, 5, AgeCategory.YOUNG, DominanceRank.ω, null, 8, 6);
+
+        List<Lycanthrope> members = new ArrayList<>(List.of(fenrir, freya, loki, skoll));
+        Pack firstPack = new Pack(forest, members, true);
+        for (Lycanthrope member : members) {
+            member.setPack(firstPack);
+        }
+        firstPack.formAlphaCouple();
+        colony.addPack(firstPack);
+
+        //Ajout des solitaires
+        colony.addSolitary(new Lycanthrope("Lupin", Gender.MALE, 28, 10, false, 12, AgeCategory.ADULT, null, null, 17, 6));
+        colony.addSolitary(new Lycanthrope("Selene", Gender.FEMALE, 26, 10, false, 12, AgeCategory.ADULT, null, null, 15, 5));
+
+        //Lancer
+        colony.run();
     }
 }
