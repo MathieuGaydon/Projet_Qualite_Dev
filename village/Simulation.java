@@ -67,14 +67,14 @@ public class Simulation {
         village.addBuilding(santaHouse);
         village.addBuilding(clockTower);
 
-        Elf bernard = new Elf("Bernard", Gender.MASCULIN, 145, 12, false, 10, true);
-        ChristmasFairy lumina = new ChristmasFairy("Lumina", Gender.FEMININ, 210, 8, false, 12);
-        PostalElf flocon = new PostalElf("Flocon", Gender.AUTRE, 88, 10, false, 8);
-        VisitorChild leo = new VisitorChild("Léo", Gender.MASCULIN, 9, 14, false, 6); // magie effective : 12
-        Reindeer rudolph = new Reindeer("Rudolph", Gender.MASCULIN, 6, 12, false, 10);
-        NorthernSpirit boreas = new NorthernSpirit("Boréas", Gender.AUTRE, 500, 5, false, 15);
-        Lycanthrope fenrir = new Lycanthrope("Fenrir", Gender.MASCULIN, 42, 22, false, 8);
-        LivingSnowman glacon = new LivingSnowman("Glaçon", Gender.AUTRE, 3, 2, false, 8, 3);
+        Elf bernard = new Elf("Bernard", Gender.MALE, 145, 12, false, 10, true);
+        ChristmasFairy lumina = new ChristmasFairy("Lumina", Gender.FEMALE, 210, 8, false, 12);
+        PostalElf flocon = new PostalElf("Flocon", Gender.OTHER, 88, 10, false, 8);
+        VisitorChild leo = new VisitorChild("Léo", Gender.MALE, 9, 14, false, 6); // magie effective : 12
+        Reindeer rudolph = new Reindeer("Rudolph", Gender.MALE, 6, 12, false, 10);
+        NorthernSpirit boreas = new NorthernSpirit("Boréas", Gender.OTHER, 500, 5, false, 15);
+        Lycanthrope fenrir = new Lycanthrope("Fenrir", Gender.MALE, 42, 22, false, 8);
+        LivingSnowman glacon = new LivingSnowman("Glaçon", Gender.OTHER, 3, 2, false, 8, 3);
 
         workshop.hostCharacter(bernard);
         workshop.hostCharacter(lumina);
