@@ -1,11 +1,16 @@
 package characters.creatures.lycanthropes;
 
+import buildings.Enclosure;
 import characters.creatures.Creature;
 import characters.humanoids.Humanoid;
 import characters.interfaces.FantasticalBeing;
 import enums.Gender;
 import enums.AgeCategory;
 import enums.DominanceRank;
+import enums.HowlType;
+
+import java.util.List;
+import java.util.Random;
 
 /**
  * Lycanthrope pouvant agir en être fantastique et dévorer un humanoïde.
@@ -36,7 +41,6 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
      * @param strength      force du lycanthrope
      * @param impetuosity   impétuosité du lycanthrope
      */
-
     public Lycanthrope(String name, Gender gender, int age, int hunger, boolean atRest, int magic, AgeCategory ageCategory, DominanceRank rank, Pack pack, int strength, int impetuosity) {
         super(name, gender, age, hunger, atRest, magic);
         this.ageCategory = ageCategory;
@@ -46,6 +50,10 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
         this.rank = rank;
         this.pack = pack;
         this.human = false;
+    }
+
+    public Lycanthrope(String name, Gender gender, int age, int hunger, boolean atRest, int magic) {
+        this(name, gender, age, hunger, atRest, magic, (age>=60) ? AgeCategory.OLD : (age >= 18 ? AgeCategory.ADULT : AgeCategory.YOUNG), null, null, 10, 5);
     }
 
     @Override
@@ -116,18 +124,63 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
         System.out.println(" Meute : " + (isAlone() ? "solitaire" : "membre d'une meute"));
     }
 
-    public void howl(){
+    /**
+     * Fait hurler le lycanthrope : tous les auditeurs entendent le hurlement
+     *
+     * @param howl hurlement émis
+     * @param listeners lycanthrope qui peuvent l'entendre
+     */
+    public void howl(Howl howl, List<Lycanthrope> listeners){
         System.out.println(getName() + " hurle");
+        howl.displayHowlCharacteristics();
+        for (Lycanthrope listener : listeners) {
+            if (listener !=this){
+                listener.hear(howl);
+            }
+        }
     }
 
     /**
-    * Fait entendre un hurlement (impossible s'il est devenu humain)
+     * Fait entendre un hurlement (impossible s'il est devenu humain)
+     * Sa réponse est seulement affichée : elle n'appelle pas d'autre réponse
+     *
+     * @param howl hurlement entendu
      */
-    public void hear(){
+    public void hear(Howl howl){
         if (human){
             return;
         }
-        System.out.println(getName() + " entend un hurlement.");
+        System.out.println(getName() + " entend un hurlement de " + howl.getEmitter().getName());
+        Howl answer = chooseAnswer(howl);
+        if (answer != null){
+            System.out.println(getName() + " répond :");
+            answer.displayHowlCharacteristics();
+        }
+    }
+
+    /**
+     * Choisit la réponse à un hurlement entendu
+     *
+     * @param howl hurlement entendu
+     * @return le hurlement de réponse, ou null s'il ne répond pas
+     */
+    private Howl chooseAnswer(Howl howl) {
+        Lycanthrope emitter = howl.getEmitter();
+        if (howl.getType() == HowlType.PACK) {
+            if (isAlone() || emitter.isAlone()) {
+                return null;
+            }
+            boolean samePack = pack == emitter.getPack();
+            if (samePack || Math.random() < 0.5) {
+                return new Howl(HowlType.PACK, this, null);
+            }
+        } else if (howl.getType() == HowlType.DOMINATION && howl.getTarget() == this) {
+            if(emitter.getLevel() > getLevel()) {
+                return new Howl(HowlType.SUBMISSION, this, emitter);
+            }
+            return new Howl(HowlType.AGGRESSION, this, emitter);
+        }
+        return null;
     }
 
     /**
@@ -141,10 +194,50 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
 
     /**
      * Transforme le lycanthrope en humain
+     * Selon son niveau, il peut quitter sa meute et son enclos
+     *
+     * @param enclosure enclos du lycanthrope (null possible)
+     * @return true en cas de départ de la meute et de l'enclos sinon false
      */
+    public boolean transformIntoHuman(Enclosure enclosure){
+        this.human = true;
+        // Calcul probabilité de quitter la meute et l'enclos (bornée entre 15 et 85%)
+        int probability = Math.min(85, Math.max(15, getLevel() * 2));
+        Random random = new Random();
+        // Nombre aléatoire entre 0 et 99
+        int draw = random.nextInt(100);
 
-    public void transformIntoHuman(){
-        human = true;
+        if (draw < probability) {
+            System.out.println(getName() + " quitte la meute et l'enclos.");
+            if (this.pack != null) {
+                this.pack.handleMemberDeparture(this);
+                leavePack();
+            }
+            if (enclosure != null) {
+                enclosure.removeCharacter(this);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Faire vieillir le lycanthrope d'un an
+     * et mettre à jour sa catégorie d'âge si besoin.
+     */
+    public void growOlder(){
+        setAge(getAge()+1);
+        AgeCategory previousCategory = this.ageCategory;
+        if (getAge() >= 60) {
+            this.ageCategory = AgeCategory.OLD;
+        } else if (getAge() >= 18) {
+            this.ageCategory = AgeCategory.ADULT;
+        } else {
+            this.ageCategory = AgeCategory.YOUNG;
+        }
+        if (previousCategory != this.ageCategory) {
+            System.out.println(getName() + " devient " + this.ageCategory);
+        }
     }
 
     /**
@@ -288,22 +381,14 @@ public class Lycanthrope extends Creature implements FantasticalBeing {
     }
 
     /**
-     * Vérifie si le lycanthrope perd naturellement un rang lorsque son facteur de domination passe sous le seuil de -5.
-     * Vérifie si celui-ci n'est pas oméga et n'est pas le dernier de son genre à ce rang.
+     * Permet à un lycanthrope de quitter la meute
+     * s'il est de rang oméga ou s'il a échoué à dominer le mâle alpha.
+     *
      */
-    public void checkNaturalRankLoss() {
-        if (isAlone() || rank == DominanceRank.ω){
-            return;
-        }
-        if (dominationFactor < -5 && !pack.isLastOfGenderAtRank(this, this.getRank())){
-            this.rank = this.rank.getLowerRank();
-            this.dominationFactor = 0;
-        }
-    }
-
     public void disperse() {
         if(!isAlone() && (rank == DominanceRank.ω || failedAlphaChallenge)){
             System.out.println(getName() + " quitte la meute.");
+            this.pack.handleMemberDeparture(this);
             leavePack();
             failedAlphaChallenge = false;
         }

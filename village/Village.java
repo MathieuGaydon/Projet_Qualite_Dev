@@ -3,6 +3,7 @@ package village;
 import buildings.*;
 import characters.Character;
 import characters.creatures.*;
+import characters.creatures.lycanthropes.Lycanthrope;
 import characters.humanoids.*;
 import enums.Food;
 import java.time.LocalTime;
@@ -456,6 +457,60 @@ public class Village {
     public double getMaxSurface() {
         return maxSurface;
     }
+    static void main(String[] args) {
+        Village village = new Village(5000.0, 120);
+
+        Storage mainStorage = new Storage("Réserve Centrale", 120.0, CleanlinessLevel.BON, 50);
+        mainStorage.addFood(Food.BISCUIT, 20);
+        mainStorage.addFood(Food.CHOCOLAT_CHAUD, 15);
+
+        Workshop workshop = new Workshop("Atelier des Lutins", 250.0, 15, CleanlinessLevel.BON, true);
+        PostOffice postOffice = new PostOffice("Bureau de Poste", 150.0, 10, CleanlinessLevel.BON, true);
+        CandyStore candyStore = new CandyStore("Confiserie Sucrée", 120.0, 12, CleanlinessLevel.BON, true, Food.BISCUIT, mainStorage);
+        DormitoryChalet chalet = new DormitoryChalet("Chalet Dortoir", 180.0, 10, CleanlinessLevel.BON, true, null);
+        Enclosure enclosure = new Enclosure("Enclos des Rennes", 400.0, 10, CleanlinessLevel.BON, true);
+        MagicSchool magicSchool = new MagicSchool("École de Magie", 220.0, 12, CleanlinessLevel.BON, true);
+        Playground playground = new Playground("Aire de Jeux", 300.0, 20, CleanlinessLevel.BON);
+        SantaHouse santaHouse = new SantaHouse("Maison du Père Noël", 200.0, CleanlinessLevel.BON);
+        ClockTower clockTower = new ClockTower("Tour de l'Horloge", 80.0, CleanlinessLevel.BON);
+
+        village.addBuilding(mainStorage);
+        village.addBuilding(workshop);
+        village.addBuilding(postOffice);
+        village.addBuilding(candyStore);
+        village.addBuilding(chalet);
+        village.addBuilding(enclosure);
+        village.addBuilding(magicSchool);
+        village.addBuilding(playground);
+        village.addBuilding(santaHouse);
+        village.addBuilding(clockTower);
+
+        Elf bernard = new Elf("Bernard", Gender.MALE, 145, 10, false, 20, true);
+        ChristmasFairy lumina = new ChristmasFairy("Lumina", Gender.FEMALE, 210, 5, false, 25);
+        PostalElf flocon = new PostalElf("Flocon", Gender.OTHER, 88, 8, false, 15);
+        VisitorChild leo = new VisitorChild("Léo", Gender.MALE, 9, 12, false, 10);
+        Reindeer rudolph = new Reindeer("Rudolph", Gender.MALE, 6, 10, false, 18);
+        NorthernSpirit boreas = new NorthernSpirit("Boréas", Gender.OTHER, 500, 0, false, 30);
+        Lycanthrope fenrir = new Lycanthrope("Fenrir", Gender.MALE, 42, 20, false, 12);
+        LivingSnowman glacon = new LivingSnowman("Glaçon", Gender.OTHER, 3, 0, false, 14, 3);
+
+        workshop.hostCharacter(bernard);
+        workshop.hostCharacter(lumina);
+        postOffice.hostCharacter(flocon);
+        playground.hostCharacter(leo);
+        enclosure.hostCharacter(rudolph);
+        magicSchool.hostCharacter(boreas);
+        playground.hostCharacter(fenrir);
+        playground.hostCharacter(glacon);
+
+        int totalSteps = 5;
+        int maxSantaActionsPerStep = 2;
+
+        try (Scanner scanner = new Scanner(System.in)) {
+            for (int step = 1; step <= totalSteps; step++) {
+                village.simulateStep(step, scanner, maxSantaActionsPerStep);
+            }
+        }
 
     /**
      * Retourne la capacité d'accueil maximale du village.

@@ -4,6 +4,12 @@ import characters.Character;
 import characters.creatures.Creature;
 import characters.creatures.LivingSnowman;
 import enums.CleanlinessLevel;
+import characters.creatures.lycanthropes.Lycanthrope;
+import characters.creatures.lycanthropes.Pack;
+import enums.Gender;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Enclos : accueille un seul type de créature à la fois et permet le repos.
@@ -53,6 +59,10 @@ public class Enclosure extends Building {
         if (!added && getPresentCharactersAmount() == 0) {
             this.allowedCreatureType = null;
         }
+        // Tentative de création d'une meute en cas d'arrivée d'un Lycanthrope
+        if (added && character instanceof Lycanthrope) {
+            checkAndFoundPack(this);
+        }
         return added;
     }
 
@@ -74,6 +84,58 @@ public class Enclosure extends Building {
                 snowman.stayIndoors(1);
             }
         }
+    }
+
+    /**
+     * Créer une nouvelle meute dans l'enclos, si une n'est pas déjà existante,
+     * qu'il n'y a pas d'autres personnages que des Lycanthropes
+     * et qu'au moins un mâle et une femelle solitaires s'y trouvent.
+     * Tous les lycanthropes solitaires présents la rejoigne.
+     *
+     * @param enclosure enclos de la nouvelle meute
+     * @return la nouvelle meute créée ou null si des conditions ne sont pas remplies
+     */
+    public Pack checkAndFoundPack(Enclosure enclosure) {
+        if(getPresentCharacters() == null) {
+            return null;
+        }
+        List<Lycanthrope> loneMales = new ArrayList<>();
+        List<Lycanthrope> loneFemales = new ArrayList<>();
+        // On regarde tous les personnages présents dans l'enclos
+        for (Character c : getPresentCharacters()) {
+            // Si c'est un lycanthrope
+            if (c instanceof  Lycanthrope lycanthrope) {
+                // Si il n'est pas solitaire, on retourne null
+                if (!lycanthrope.isAlone()) {
+                    return null;
+                } else {
+                    // Le lycanthrope est solitaire, on l'ajoute dans la liste correspondant à son genre
+                    if (lycanthrope.getGender() == Gender.MALE) {
+                        loneMales.add(lycanthrope);
+                    } else if (lycanthrope.getGender() == Gender.FEMALE){
+                        loneFemales.add(lycanthrope);
+                    }
+                }
+            }
+        }
+
+        if (loneMales.isEmpty() || loneFemales.isEmpty()){
+            return null;
+        }
+
+        List<Lycanthrope> lycanthropes = new ArrayList<>();
+        lycanthropes.addAll(loneMales);
+        lycanthropes.addAll(loneFemales);
+
+        Pack newPack = new Pack(enclosure, new ArrayList<>());
+        for (Lycanthrope member : lycanthropes) {
+            newPack.addMember(member);
+            member.setPack(newPack);
+        }
+        newPack.formAlphaCouple();
+        newPack.createNewHierarchy(lycanthropes);
+
+        return newPack;
     }
 
     /**
