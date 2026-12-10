@@ -68,6 +68,29 @@ public abstract class Character {
     }
 
     /**
+     * Définit explicitement si le personnage est au repos ou en activité.
+     *
+     * @param atRest vrai pour mettre au repos, faux pour mettre en activité
+     */
+    public void setAtRest(boolean atRest) {
+        this.atRest = atRest;
+    }
+
+    /**
+     * Met le personnage au repos.
+     */
+    public void rest() {
+        this.atRest = true;
+    }
+
+    /**
+     * Met le personnage en activité.
+     */
+    public void wakeUp() {
+        this.atRest = false;
+    }
+
+    /**
      * Bascule le personnage entre l'état de repos et l'état d'activité.
      */
     public void toggleRest() {

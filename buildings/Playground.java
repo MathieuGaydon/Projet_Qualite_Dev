@@ -8,8 +8,8 @@ import characters.interfaces.FantasticalBeing;
 import enums.CleanlinessLevel;
 
 /**
- * Aire de jeux : lieu de divertissement ouvert, accueillant les êtres fantastiques
- * et nécessitants un entretien fréquent.
+ * Aire de jeux : lieu de divertissement ouvert, permettant de se comporter
+ * librement en créature fantastique et nécessitant un entretien fréquent.
  */
 public class Playground extends Building {
 
@@ -32,7 +32,7 @@ public class Playground extends Building {
 
     @Override
     public boolean canHost(Character character) {
-        return character != null;
+        return character instanceof FantasticalBeing;
     }
 
     @Override
@@ -70,5 +70,10 @@ public class Playground extends Building {
             return;
         }
         setCleanliness(getCleanliness().deteriorate());
+    }
+
+    @Override
+    protected boolean isIndoor() {
+        return false;
     }
 }

@@ -3,10 +3,9 @@ package buildings;
 import characters.Character;
 import characters.creatures.Creature;
 import characters.creatures.LivingSnowman;
+import enums.CleanlinessLevel;
 import characters.creatures.lycanthropes.Lycanthrope;
 import characters.creatures.lycanthropes.Pack;
-import enums.CleanlinessLevel;
-import enums.DominanceRank;
 import enums.Gender;
 
 import java.util.ArrayList;
@@ -80,9 +79,7 @@ public class Enclosure extends Building {
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
             if (isOpen()) {
-                if (!c.isAtRest()) {
-                    c.toggleRest();
-                }
+                c.rest();
             } else if (c instanceof LivingSnowman snowman) {
                 snowman.stayIndoors(1);
             }
@@ -148,5 +145,10 @@ public class Enclosure extends Building {
      */
     public Class<? extends Creature> getAllowedCreatureType() {
         return allowedCreatureType;
+    }
+
+    @Override
+    protected boolean isIndoor() {
+        return !isOpen();
     }
 }

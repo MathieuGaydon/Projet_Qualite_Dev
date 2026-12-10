@@ -31,6 +31,7 @@ public class DormitoryChalet extends Building {
     ) {
         super(name, surface, capacity, cleanliness, open);
         this.allowedGender = allowedGender;
+        boolean fixedGender = allowedGender != null;
     }
 
     @Override
@@ -55,9 +56,7 @@ public class DormitoryChalet extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (!c.isAtRest()) {
-                c.toggleRest();
-            }
+            c.rest();
         }
     }
 

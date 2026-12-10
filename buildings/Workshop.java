@@ -1,6 +1,7 @@
 package buildings;
 
 import characters.Character;
+import characters.creatures.LivingSnowman;
 import characters.humanoids.ChristmasFairy;
 import characters.humanoids.Elf;
 import characters.interfaces.Workable;
@@ -39,11 +40,10 @@ public class Workshop extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (isOpen()) {
-                if (!c.isAtRest() && c instanceof Workable workable) {
-                    workable.work();
-                }
-            } else if (c instanceof characters.creatures.LivingSnowman snowman) {
+            if (isOpen() && !c.isAtRest() && c instanceof Workable workable) {
+                workable.work();
+            }
+            if (c instanceof LivingSnowman snowman && isIndoor()) {
                 snowman.stayIndoors(1);
             }
         }

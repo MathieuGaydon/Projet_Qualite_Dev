@@ -39,11 +39,10 @@ public class ToyShop extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (isOpen()) {
-                if (!c.isAtRest() && c instanceof Entertainable entertainable) {
-                    entertainable.entertain();
-                }
-            } else if (c instanceof LivingSnowman snowman) {
+            if (isOpen() && !c.isAtRest() && c instanceof Entertainable entertainable) {
+                entertainable.entertain();
+            }
+            if (c instanceof LivingSnowman snowman && isIndoor()) {
                 snowman.stayIndoors(1);
             }
         }

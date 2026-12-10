@@ -38,17 +38,15 @@ public class MagicSchool extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (isOpen()) {
-                if (c.isAtRest()) {
-                    continue;
-                }
+            if (isOpen() && !c.isAtRest()) {
                 if (c instanceof FantasticalBeing fantasticalBeing) {
                     fantasticalBeing.actLikeFantasticalBeing();
                 }
                 if (c instanceof Creature creature) {
                     creature.actLikeCreature();
                 }
-            } else if (c instanceof LivingSnowman snowman) {
+            }
+            if (c instanceof LivingSnowman snowman && isIndoor()) {
                 snowman.stayIndoors(1);
             }
         }
