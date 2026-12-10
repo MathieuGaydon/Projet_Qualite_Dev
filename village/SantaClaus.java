@@ -62,7 +62,7 @@ public class SantaClaus {
                     + "\". Propreté actuelle : " + building.getCleanliness().getLabel() + ".");
         } else {
             System.out.println("Entretien impossible pour \"" + building.getName()
-                    + "\" (bâtiment impossible à entretenir, non vide ou déjà propre).");
+                    + "\" (entretien non applicable, bâtiment non vide ou déjà propre).");
         }
         return maintained;
     }
@@ -77,23 +77,32 @@ public class SantaClaus {
      */
     public boolean transferCharacter(Character character, Building source, Building destination) {
         if (character == null || source == null || destination == null) {
+            System.out.println("Transfert impossible : sélection invalide.");
             return false;
         }
         if (source == destination) {
+            System.out.println("Transfert impossible : le bâtiment d'arrivée est identique au bâtiment de départ.");
             return false;
         }
         if (!source.getPresentCharacters().contains(character)) {
+            System.out.println("Transfert impossible : " + character.getName()
+                    + " n'est pas dans \"" + source.getName() + "\".");
             return false;
         }
         if (!destination.canHost(character) || destination.getPresentCharactersAmount() >= destination.getCapacity()) {
+            System.out.println("Transfert impossible : \"" + destination.getName()
+                    + "\" ne peut pas accueillir " + character.getName() + " (capacité ou type incompatible).");
             return false;
         }
 
         boolean hosted = destination.hostCharacter(character);
         if (!hosted) {
+            System.out.println("Transfert impossible : accueil refusé par \"" + destination.getName() + "\".");
             return false;
         }
         source.removeCharacter(character);
+        System.out.println("Transfert réussi : " + character.getName()
+                + " est passé de \"" + source.getName() + "\" à \"" + destination.getName() + "\".");
         return true;
     }
 
@@ -111,6 +120,8 @@ public class SantaClaus {
 
         int actionsRemaining = maxActions;
         while (actionsRemaining > 0) {
+            System.out.println("\n--- Menu du Père Noël (actions restantes : " + actionsRemaining + ") ---");
+            System.out.println("1. Examiner un bâtiment");
             System.out.println("2. Demander l'entretien d'un bâtiment");
             System.out.println("3. Transférer un personnage d'un bâtiment à un autre");
             System.out.println("0. Terminer le tour du Père Noël");
@@ -141,6 +152,9 @@ public class SantaClaus {
                         break;
                     }
                     Character character = chooseCharacter(scanner, source.getPresentCharacters());
+                    if (character == null) {
+                        break;
+                    }
                     Building destination = chooseBuilding(scanner, buildings, "Bâtiment d'arrivée :");
                     if (transferCharacter(character, source, destination)) {
                         actionsRemaining--;

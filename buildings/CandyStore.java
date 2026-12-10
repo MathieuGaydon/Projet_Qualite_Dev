@@ -67,17 +67,16 @@ public class CandyStore extends Building {
     @Override
     public void executeAutomaticActivities() {
         for (Character c : getPresentCharacters()) {
-            if (isOpen()) {
-                if (!c.isAtRest() && c.getHunger() > 0 && defaultFood != null) {
-                    if (linkedStorage != null) {
-                        int taken = linkedStorage.removeFood(defaultFood, 1);
-                        if (taken == 0) {
-                            continue;
-                        }
+            if (isOpen() && !c.isAtRest() && c.getHunger() > 0 && defaultFood != null) {
+                if (linkedStorage != null) {
+                    int taken = linkedStorage.removeFood(defaultFood, 1);
+                    if (taken == 0) {
+                        continue;
                     }
-                    c.restore(defaultFood);
                 }
-            } else if (c instanceof LivingSnowman snowman) {
+                c.restore(defaultFood);
+            }
+            if (c instanceof LivingSnowman snowman && isIndoor()) {
                 snowman.stayIndoors(1);
             }
         }

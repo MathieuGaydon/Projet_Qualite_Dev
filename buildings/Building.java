@@ -107,7 +107,9 @@ public abstract class Building {
      * Affiche les caractéristiques du bâtiment ainsi que celles des personnages présents.
      */
     public void displayFeatures() {
+        System.out.println("Bâtiment : " + name + " [" + getClass().getSimpleName() + "]");
         System.out.println("Superficie : " + surface + " m²");
+        System.out.println("Capacité d'accueil : " + presentCharacters.size() + "/" + capacity);
         System.out.println("Propreté : " + cleanliness);
         System.out.println("Nombre de personnages présents : " + presentCharacters.size());
         for (Character c : presentCharacters) {
@@ -193,5 +195,9 @@ public abstract class Building {
      */
     public List<Character> getPresentCharacters() {
         return Collections.unmodifiableList(presentCharacters);
+    }
+
+    protected boolean isIndoor() {
+        return true;
     }
 }
