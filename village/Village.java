@@ -5,7 +5,10 @@ import characters.Character;
 import characters.creatures.*;
 import characters.creatures.lycanthropes.Lycanthrope;
 import characters.humanoids.*;
+import enums.CleanlinessLevel;
 import enums.Food;
+import enums.Gender;
+
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -511,7 +514,7 @@ public class Village {
                 village.simulateStep(step, scanner, maxSantaActionsPerStep);
             }
         }
-
+    }
     /**
      * Retourne la capacité d'accueil maximale du village.
      *
